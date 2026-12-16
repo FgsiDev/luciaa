@@ -30,4 +30,14 @@ jobs:
       - name: Doctor
         run: node tools/doctor.mjs
       - name: Chat test
-        run: node tools/chat-test.mjs
+        run: |
+          python3 - <<'PY'
+          import sqlite3,uuid,datetime,os
+          p=os.path.expanduser('~/.9router/db/data.sqlite')
+          c=sqlite3.connect(p)
+          key='sk-test-'+uuid.uuid4().hex[:16]
+          c.execute("insert into apiKeys(id,key,name,isActive,createdAt) values(?,?,?,1,?)",(str(uuid.uuid4()),key,'ci',datetime.datetime.now(datetime.UTC).isoformat()))
+          c.commit()
+          open('/tmp/9rkey','w').write(key)
+          PY
+          NINEROUTER_API_KEY=$(cat /tmp/9rkey) node tools/chat-test.mjs
