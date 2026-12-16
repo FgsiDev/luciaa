@@ -24,8 +24,8 @@ jobs:
         run: npm install -g 9router || true
       - name: Start 9router
         run: |
-          nohup 9router --port 20128 --host 127.0.0.1 --no-browser > /tmp/9router.log 2>&1 &
-          for i in $(seq 1 60); do curl -sf http://localhost:20128/v1/models && break || sleep 2; done
-          cat /tmp/9router.log || true
+          nohup 9router --port 20128 --host 127.0.0.1 --no-browser --skip-update --log > /tmp/9router.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:20128/v1/models > /dev/null && break || sleep 2; done
+          tail -20 /tmp/9router.log || true
       - name: Doctor
         run: node tools/doctor.mjs || true
