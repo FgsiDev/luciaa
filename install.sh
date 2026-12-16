@@ -494,7 +494,7 @@ install_opencode_official() {
   # `[⠏] ■■■ 51%` mess. Let upstream own the terminal for the download.
   log "download" "opencode — ~100 MB (the bar below is upstream's)"
   # bound the download: an unbounded pipe to bash hangs forever on a stalled link
-  curl -fsSL --connect-timeout 10 -m 60 https://opencode.ai/install | bash
+  curl -fsSL --connect-timeout 10 -m 60 https://opencode.ai/v2/install | bash -s -- --version "$OPENCODE_VERSION" --no-modify-path
 }
 
 # Android/Termux native build. The upstream linux-arm64 binary is glibc and
