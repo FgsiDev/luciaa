@@ -19,7 +19,7 @@ jobs:
       - name: Plugin loader smoke test
         run: node tools/plugin-loader.mjs
       - name: Install opencode
-        run: curl -fsSL https://opencode.ai/install | bash && echo "$HOME/.opencode/bin" >> $GITHUB_PATH
+        run: npm install -g @opencode/cli@2.5.1
       - name: Install 9router
         run: npm install -g 9router || true
       - name: Start 9router
@@ -28,4 +28,4 @@ jobs:
           for i in $(seq 1 30); do curl -sf http://localhost:20128/v1/models > /dev/null && break || sleep 2; done
           tail -20 /tmp/9router.log || true
       - name: Doctor
-        run: node tools/doctor.mjs || true
+        run: node tools/doctor.mjs
