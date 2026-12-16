@@ -13,40 +13,35 @@ if (process.env.NINEROUTER_API_KEY) headers.authorization = `Bearer ${process.en
 
 const fail = (msg) => { console.log(`FAIL chat: ${msg}`); process.exit(1); };
 
-let model = process.argv[3] || process.env.MODEL;
-if (!model) {
+let models = [];
+const forced = process.argv[3] || process.env.MODEL;
+if (forced) models = [forced];
+else {
   let ids;
   try {
     const res = await fetch(`${base}/models`, { headers, signal: AbortSignal.timeout(15_000) });
     if (!res.ok) fail(`GET /models HTTP ${res.status}`);
     ids = ((await res.json()).data || []).map((m) => m.id).filter(Boolean);
   } catch (e) { fail(`GET /models: ${e.message} (${base})`); }
-  if (!ids.length) fail('/models kosong, gk ada model buat ditest');
-  model = ids.find((id) => id.includes('free')) || ids.find((id) => id.includes('big-pickle')) || ids[0];
-  console.log(`OK   models: ${ids.length} model, test pakai ${model}`);
+  if (!ids.length) fail('/models kosong');
+  models = ids.filter((id) => id.includes('free')).slice(0, 10);
+  if (!models.length) models = [ids[0]];
+  console.log(`OK   models: ${ids.length} model, coba ${models.length} free`);
 }
-
-const t0 = Date.now();
-let res, text;
-try {
-  res = await fetch(`${base}/chat/completions`, {
-    method: 'POST',
-    headers,
-    signal: AbortSignal.timeout(60_000),
-    body: JSON.stringify({
-      model,
-      messages: [{ role: 'user', content: 'Balas persis: OK' }],
-      max_tokens: 16,
-      stream: false,
-    }),
-  });
-  text = await res.text();
-} catch (e) { fail(`POST /chat/completions: ${e.message} (${base})`); }
-
-if (!res.ok) fail(`HTTP ${res.status} model=${model}: ${text.replace(/\s+/g, ' ').slice(0, 300)}`);
-
-let reply;
-try { reply = JSON.parse(text).choices?.[0]?.message?.content; } catch { /* bukan JSON */ }
-if (!reply) fail(`respons gk ada choices[0].message.content: ${text.replace(/\s+/g, ' ').slice(0, 300)}`);
-
-console.log(`OK   chat: ${model} balas "${reply.trim().slice(0, 80)}" dalam ${Date.now() - t0}ms`);
+let lastErr = '';
+for (const model of models) {
+  const t0 = Date.now();
+  try {
+    const res = await fetch(`${base}/chat/completions`, {
+      method: 'POST', headers, signal: AbortSignal.timeout(60_000),
+      body: JSON.stringify({ model, messages: [{ role: 'user', content: 'Balas persis: OK' }], max_tokens: 16, stream: false }),
+    });
+    const text = await res.text();
+    if (!res.ok) { lastErr = `HTTP ${res.status} model=${model}: ${text.replace(/\s+/g, ' ').slice(0, 200)}`; console.log(`..   ${lastErr}`); continue; }
+    const reply = JSON.parse(text).choices?.[0]?.message?.content;
+    if (!reply) { lastErr = `no content model=${model}`; continue; }
+    console.log(`OK   chat: ${model} balas "${reply.trim().slice(0, 80)}" dalam ${Date.now() - t0}ms`);
+    process.exit(0);
+  } catch (e) { lastErr = `${model}: ${e.message}`; console.log(`..   ${lastErr}`); }
+}
+fail(lastErr || 'semua model gagal');
