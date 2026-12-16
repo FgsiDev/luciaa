@@ -1,0 +1,22 @@
+name: CI
+on:
+  push:
+    branches: [upgrade-opencode]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Syntax check tools
+        run: |
+          node --check tools/benchmark.mjs
+          node --check tools/plugin-loader.mjs
+          node --check tools/doctor.mjs
+      - name: Plugin loader smoke test
+        run: node tools/plugin-loader.mjs
+      - name: Doctor
+        run: node tools/doctor.mjs || true
