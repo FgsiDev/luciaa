@@ -11,7 +11,7 @@ const check = (label, fn) => {
 check('node', () => process.version);
 check('opencode', () => {
   const want = process.env.OPENCODE_VERSION || '2.5.1';
-  const got = execSync('opencode --version', { encoding: 'utf8' }).trim().replace(/^v/, '');
+  const got = (execSync('opencode --version', { encoding: 'utf8' }).match(/\d+\.\d+\.\d+/) || [''])[0];
   if (got !== want) {
     throw new Error(`${got} (wajib ${want} — v1 dari opencode-ai/opencode.ai/install, v2 dari @opencode/cli atau opencode.ai/v2/install)`);
   }
