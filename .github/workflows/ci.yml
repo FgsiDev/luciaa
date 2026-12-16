@@ -18,5 +18,9 @@ jobs:
           node --check tools/doctor.mjs
       - name: Plugin loader smoke test
         run: node tools/plugin-loader.mjs
+      - name: Install opencode
+        run: curl -fsSL https://opencode.ai/install | bash && echo "$HOME/.opencode/bin" >> $GITHUB_PATH
+      - name: Install 9router
+        run: npm install -g 9router || true
       - name: Doctor
         run: node tools/doctor.mjs || true
