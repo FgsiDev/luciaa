@@ -29,3 +29,5 @@ jobs:
           tail -20 /tmp/9router.log || true
       - name: Doctor
         run: node tools/doctor.mjs
+      - name: Chat test
+        run: node tools/chat-test.mjs
