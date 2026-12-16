@@ -36,7 +36,7 @@ Designed for **authorized penetration testing**, **red team exercises**, **AI sa
 
 | Component | Version | Purpose |
 |-----------|---------|---------|
-| `opencode` | ≥ 0.8.0 | Primary CLI/TUI interface |
+| `opencode` | 2.5.1 (pinned latest, anomalyco/opencode) | Primary CLI/TUI interface |
 | `9router` | ≥ 1.2.0 | Model routing gateway |
 | `node` | ≥ 18.x | 9router runtime |
 | `npm` | ≥ 9.x | Package management |

@@ -37,6 +37,7 @@ REPO_URL="https://github.com/LuciaXCT/luciaa.git"
 RAW_BASE="https://raw.githubusercontent.com/LuciaXCT/luciaa/main"
 REPO_DIR_LEGACY="$HOME/ct002-ai"
 TARGET="$HOME/.config/opencode"
+OPENCODE_VERSION="${OPENCODE_VERSION:-2.5.1}" # pinned latest, no auto-pull
 
 # ─── args / env ────────────────────────────────────────────────
 ASSUME_YES=false
